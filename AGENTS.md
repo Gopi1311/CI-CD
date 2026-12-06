@@ -259,35 +259,43 @@
 
   ---
 
-  ## K. Git and Commit Standards
+## K. Git and Commit Standards
 
-  ### Verified Existing State
-  - **Branch:** Single main branch `master` tracking `origin/master`.
-  - **Commit History:** Informal short commit messages (e.g., `c7334b3 check git pull`, `86c9209 Add comment to api.ts for clarity`, `653cd72 error`).
-  - **Hooks & Automation:** No Husky, `lint-staged`, `commitlint`, branch protection rules, or `.github/workflows` CI pipelines exist in this repository.
+### Verified Hook & Workflow Setup
+- **Hooks Manager:** Husky v9 (`"prepare": "husky"`) in `.husky/` with `lint-staged` (`.lintstagedrc.mjs`) and policy scripts in `scripts/git-hooks/`.
+- **Branch Naming (`scripts/git-hooks/check-branch-name.mjs`):**
+  - Long-lived branches: `master`, `main`, `develop`, `dev`, `qa`, `uat`, `prod` (plus detached `HEAD`).
+  - Working branches: `<tag>-<name>` or `<tag>/<name>` where `<tag>` is `feature | bug | fix | chore | devops | docs`.
+- **Commit Messages (`scripts/git-hooks/check-commit-message.mjs`):**
+  - Conventional Commits header (`<= 100` chars): `type(scope): description` or `type: description` where `type` is `feat | fix | chore | docs | refactor | test | build | ci | style | perf`.
+  - `Merge` and `Revert` commits are exempt; Git trailers (e.g., `Co-authored-by:`, `Signed-off-by:`) are supported.
+- **Protected Files (`scripts/git-hooks/check-protected-files.mjs`):**
+  - Staged changes to `.github/`, `.husky/`, `scripts/git-hooks/`, `.lintstagedrc.mjs`, `eslint.config.js`, `tsconfig*.json`, `vite.config.ts`, or `pnpm-workspace.yaml` are allowed only on `chore-*`/`chore/*` branches or long-lived branches.
+- **`pre-commit` Sequence (`.husky/pre-commit`):**
+  1. `node scripts/git-hooks/check-protected-files.mjs`
+  2. `node scripts/git-hooks/check-branch-name.mjs`
+  3. `pnpm exec lint-staged` (`eslint --fix --no-warn-ignored` on staged `*.{ts,tsx}`)
+  4. `pnpm build` (`tsc -b && vite build`)
+- **CI Workflow & Bypass Limitations:** Local hooks can be bypassed (`--no-verify`, `HUSKY=0`, `core.hooksPath`). Server-side CI in `.github/workflows/ci.yml` runs on PRs and pushes to long-lived branches (`master`, `main`, `dev`, `qa`, `uat`, `prod`) and executes `quality` (PR branch/commit validation, `pnpm lint`, `pnpm typecheck`, `pnpm build`) followed by `docker` (`docker compose config -q`, BuildKit image build with `push: false`, and Trivy filesystem/image scans). Enforce GitHub branch protection requiring `Quality & App Build` and `Docker Build & Security Scan`.
 
-  ### Recommended Standards
-  1. Do not invent or enforce unconfigured branch prefixes or commit-hook requirements.
-  2. Keep commits focused on one logical change with clear, imperative commit messages (e.g., `Add reservation filter by status`).
-  3. Ensure `pnpm lint` and `pnpm build` pass before committing changes.
+---
 
-  ---
+## L. Build and Deployment
 
-  ## L. Build and Deployment
+### Verified Scripts (`package.json`)
+| Purpose | Command | Underlying Script |
+| --- | --- | --- |
+| Start dev server | `pnpm dev` | `vite` |
+| Typecheck only | `pnpm typecheck` | `tsc -b` |
+| Typecheck + Production build | `pnpm build` | `tsc -b && vite build` |
+| Lint codebase | `pnpm lint` | `eslint .` |
+| Preview production build | `pnpm preview` | `vite preview` |
+| Initialize Git hooks | `pnpm prepare` | `husky` |
 
-  ### Verified Scripts (`package.json`)
-  | Purpose | Command | Underlying Script |
-  | --- | --- | --- |
-  | Start dev server | `pnpm dev` | `vite` |
-  | Typecheck + Production build | `pnpm build` | `tsc -b && vite build` |
-  | Lint codebase | `pnpm lint` | `eslint .` |
-  | Preview production build | `pnpm preview` | `vite preview` |
-
-  ### Environment & Deployment Notes
-  - **Environment File:** `.env` defines `VITE_BASE_URL=http://localhost:5000/api/`.
-  - **Typecheck Only:** No standalone `typecheck` script exists in `package.json`; `pnpm build` executes `tsc -b` before `vite build`, or `pnpm exec tsc -b` can run typechecking directly.
-  - **Deployment / CI:** No `Dockerfile`, `docker-compose.yml`, `nginx.conf`, or `.github/workflows/` files exist in this repository.
-  - **Windows / Corepack Note:** On Windows environments where `pnpm` invokes Corepack outside the workspace or PowerShell blocks `.ps1` shims, local binaries can be verified directly via `./node_modules/.bin/eslint .` and `./node_modules/.bin/tsc -b` + `./node_modules/.bin/vite build`.
+### Environment & Deployment Notes
+- **Environment File:** `.env` defines `VITE_BASE_URL=http://localhost:5000/api/` (see `.env.example`).
+- **Containerization & CI:** `Dockerfile`, `docker-compose.yml`, `nginx.conf`, and `.dockerignore` provide a multi-stage Node/pnpm build served via non-root `nginxinc/nginx-unprivileged:1.27-alpine`. `.github/workflows/ci.yml` handles CI verification only (no CD, no registry push, no deployment).
+- **Windows / Corepack Note:** On Windows environments where `pnpm` invokes Corepack outside the workspace or PowerShell blocks `.ps1` shims, local binaries can be verified directly via `./node_modules/.bin/eslint .` and `./node_modules/.bin/tsc -b` + `./node_modules/.bin/vite build`.
 
   ---
 
