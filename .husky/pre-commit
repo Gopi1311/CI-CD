@@ -1,0 +1,15 @@
+set -e
+
+echo "▶ pre-commit: protected-files check"
+node scripts/git-hooks/check-protected-files.mjs
+
+echo "▶ pre-commit: branch name check"
+node scripts/git-hooks/check-branch-name.mjs
+
+echo "▶ pre-commit: lint staged TypeScript files"
+pnpm exec lint-staged
+
+echo "▶ pre-commit: typecheck and production build"
+pnpm build
+
+echo "✔ pre-commit checks passed"
