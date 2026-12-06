@@ -1,0 +1,46 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Dependencies & lockfiles not used by pnpm
+node_modules
+.pnpm-store
+package-lock.json
+yarn.lock
+
+# Build outputs & caches
+dist
+dist-ssr
+coverage
+.eslintcache
+*.tsbuildinfo
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor & OS files
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+*.sw?
+
+# Docker & documentation artifacts
+Dockerfile
+docker-compose*.yml
+compose*.yaml
+.dockerignore
+AGENTS.md
+README.md
+*.tar

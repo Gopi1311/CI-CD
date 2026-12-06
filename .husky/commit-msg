@@ -1,0 +1,1 @@
+node scripts/git-hooks/check-commit-message.mjs "$1"
