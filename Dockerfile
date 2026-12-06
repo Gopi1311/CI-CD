@@ -24,8 +24,12 @@ RUN pnpm build
 # ---- Stage 2: Runtime ----
 FROM nginx/nginx-unprivileged:1.30-alpine-slim AS runtime
 
-# Remove default Nginx virtual host and apply hardened SPA config
-RUN rm -f /etc/nginx/conf.d/default.conf
+# Apply latest Alpine security patches (e.g. busybox, openssl) while keeping runtime non-root
+USER 0
+RUN apk upgrade --no-cache \
+    && rm -f /etc/nginx/conf.d/default.conf
+USER 101:101
+
 COPY --chown=101:101 nginx.conf /etc/nginx/conf.d/default.conf
 
 # Validate Nginx configuration syntax during image build
