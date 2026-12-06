@@ -6,7 +6,7 @@ A role-based Library Management System web application built with React, TypeScr
 
 ### Admin Portal (`/admin/*`)
 - **Dashboard** (`/admin`): Library overview, statistics cards, charts, and recent activity.
-- **Books Management** (`/admin/books`): Add, view, manage, and export book inventory to Excel (`xlsx` / `exceljs`).
+- **Books Management** (`/admin/books`): Add, view, manage, and export book inventory to Excel (`exceljs` + `file-saver`).
 - **Users Management** (`/admin/users`): Manage library users and roles.
 - **Borrowing** (`/admin/borrow`): Issue and track borrowed books.
 - **Reservations** (`/admin/reservations`): View and manage book reservations.
@@ -35,14 +35,14 @@ A role-based Library Management System web application built with React, TypeScr
 - **Forms & Validation:** `react-hook-form`, `zod`, `@hookform/resolvers`
 - **HTTP Client:** `axios`
 - **Charts:** `chart.js`, `react-chartjs-2`
-- **Excel Export:** `exceljs`, `xlsx`, `file-saver`
+- **Excel Export:** `exceljs`, `file-saver`
 - **Icons & Notifications:** `@heroicons/react`, `react-icons`, `react-toastify`
 
 ## Getting Started
 
 ### Prerequisites
 - Node.js (LTS recommended)
-- `pnpm` (configured as `pnpm@11.25.0` in `package.json`, or `npm`)
+- `pnpm` (configured as `pnpm@11.25.0` in `package.json`)
 - Running backend API server (defaults to `http://localhost:5000/api`)
 
 ### Installation

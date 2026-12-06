@@ -53,7 +53,6 @@
   ├── package.json                 # Project manifest, scripts, pnpm@11.25.0
   ├── pnpm-lock.yaml               # Primary pnpm lockfile
   ├── pnpm-workspace.yaml          # pnpm workspace config (allowBuilds: esbuild: true)
-  ├── package-lock.json            # Legacy npm lockfile (do not use)
   ├── tailwind.config.js           # Tailwind content config
   ├── tsconfig.json                # Project references root
   ├── tsconfig.app.json            # App TypeScript compiler options (strict)
@@ -242,9 +241,9 @@
   ### Verified Existing Configuration
   - **Package Manager:** `pnpm` (`"packageManager": "pnpm@11.25.0"` in `package.json`).
   - **Lockfiles & Workspace:**
-    - `pnpm-lock.yaml` is the active lockfile.
+    - `pnpm-lock.yaml` is the single active lockfile (`package-lock.json` and `yarn.lock` are gitignored).
     - `pnpm-workspace.yaml` configures `allowBuilds: { esbuild: true }`.
-    - *Known Debt:* A legacy `package-lock.json` still exists at the repository root. **Do not use `npm` or `yarn`** and do not update `package-lock.json`.
+    - Scoped `overrides` in `pnpm-workspace.yaml` keep patched transitive versions locked cleanly. **Do not use `npm` or `yarn`**.
 
   ### Commands
   - Install dependencies: `pnpm install`
@@ -255,7 +254,7 @@
   ### Rules
   1. Never mix `npm`, `yarn`, and `pnpm`.
   2. Do not add new dependencies when existing libraries (`zod`, `axios`, `react-hook-form`, `exceljs`, `chart.js`, `react-toastify`, `@heroicons/react`, `react-icons`) already cover the need.
-  3. **Unused Dependencies Notice:** `dotenv`, `isbn-utils`, and `xlsx` are currently listed in `package.json` (`dependencies`) with no verified imports in `src/` (`exceljs` is used instead of `xlsx`, and `nanoid` is used instead of `isbn-utils`). Do not build new features assuming those unused packages are wired up, and do not remove them unless requested.
+  3. **Unused Dependencies Notice:** `dotenv` and `isbn-utils` are currently listed in `package.json` (`dependencies`) with no verified imports in `src/` (`nanoid` is used instead of `isbn-utils`). Do not build new features assuming those unused packages are wired up, and do not remove them unless requested.
 
   ---
 
