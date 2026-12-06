@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Stage 1: Build ----
-FROM node:22.15.0-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
@@ -22,7 +22,7 @@ COPY src ./src
 RUN pnpm build
 
 # ---- Stage 2: Runtime ----
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
+FROM nginx/nginx-unprivileged:1.30-alpine-slim AS runtime
 
 # Remove default Nginx virtual host and apply hardened SPA config
 RUN rm -f /etc/nginx/conf.d/default.conf

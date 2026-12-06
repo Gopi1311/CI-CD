@@ -293,7 +293,7 @@
 
 ### Environment & Deployment Notes
 - **Environment File:** `.env` defines `VITE_BASE_URL=http://localhost:5000/api/` (see `.env.example`).
-- **Containerization & CI:** `Dockerfile`, `docker-compose.yml`, `nginx.conf`, and `.dockerignore` provide a multi-stage Node/pnpm build served via non-root `nginxinc/nginx-unprivileged:1.27-alpine`. `.github/workflows/ci.yml` handles CI verification only (no CD, no registry push, no deployment).
+- **Containerization & CI:** `Dockerfile`, `docker-compose.yml`, `nginx.conf`, and `.dockerignore` provide a multi-stage Node/pnpm build served via non-root `nginx/nginx-unprivileged:1.30-alpine-slim`. `.github/workflows/ci.yml` handles CI verification only (no CD, no registry push, no deployment).
 - **Windows / Corepack Note:** On Windows environments where `pnpm` invokes Corepack outside the workspace or PowerShell blocks `.ps1` shims, local binaries can be verified directly via `./node_modules/.bin/eslint .` and `./node_modules/.bin/tsc -b` + `./node_modules/.bin/vite build`.
 
   ---
